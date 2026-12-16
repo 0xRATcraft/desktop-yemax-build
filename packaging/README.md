@@ -202,7 +202,7 @@ bash packaging/build-all.sh
 
 ## CI — `.github/workflows/macos.yml`
 
-Одно задание `macos-universal` (`macos-14`), только macOS (Windows и Linux собираются локально — в Windows и WSL):
+Одно задание `macos-universal` (`macos-15`), только macOS (Windows и Linux собираются локально — в Windows и WSL):
 - Rust stable с целями `aarch64-apple-darwin` и `x86_64-apple-darwin` + кэш Cargo (`Swatinem/rust-cache@v2`).
 - `cargo test --release`.
 - `cargo build --release --target aarch64-apple-darwin` и `cargo build --release --target x86_64-apple-darwin`.
@@ -221,6 +221,6 @@ bash packaging/build-all.sh
 - WebView2 Runtime (Windows) — системный компонент Evergreen; установщик Inno и MSI автоматически устанавливают встроенный bootstrapper при отсутствии Runtime, а portable/прямой запуск `yemax.exe` скачивают и устанавливают его при первом старте.
 - WebKitGTK 4.1 / GTK3 (Linux) — системные зависимости (`libwebkit2gtk-4.1-0`, `libgtk-3-0`), не входят в deb/AppImage/zip. `.deb` ставит их через `apt`; AppImage и portable запускаются через `yemax-launcher`, который пытается установить недостающие пакеты через `apt-get`/`dnf`/`pacman`/`zypper`.
 - `libwebkit2gtk-4.1-0` отсутствует в старых дистрибутивах (например, Debian 11) — там приложение не запустится без backport.
-- Скрипты macOS/DMG проверены только синтаксически (`bash -n`), реальная сборка возможна только на macOS (в CI — на `macos-14`).
+- Скрипты macOS/DMG проверены только синтаксически (`bash -n`), реальная сборка возможна только на macOS (в CI — на `macos-15`).
 - `yemax-v3.wxs` не проверялся WiX v3 (инструмент отсутствует); v4/v5-исходник проверен реальной сборкой MSI через WiX 5.0.2. WiX 7 на этой машине потребовал принять OSMF EULA (ошибка WIX7015), поэтому в инструкциях и CI закреплена версия 5.0.2.
 - Для пересборки иконок: `powershell -ExecutionPolicy Bypass -File desktop\packaging\make-icon.ps1` (исходники — `yemenyu/icons/icon*.png`, результат — `desktop/packaging/assets`).

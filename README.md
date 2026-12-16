@@ -156,7 +156,7 @@ powershell -ExecutionPolicy Bypass -File scripts\live-smoke.ps1
 
 ## GitHub Actions: сборка macOS
 
-Workflow `.github/workflows/macos.yml` запускается автоматически при push в `main` и тегах `v*`, а также при pull request в `main` и вручную (`workflow_dispatch`). На `macos-14` он:
+Workflow `.github/workflows/macos.yml` запускается автоматически при push в `main` и тегах `v*`, а также при pull request в `main` и вручную (`workflow_dispatch`). На `macos-15` он:
 - ставит Rust с целями `aarch64-apple-darwin` и `x86_64-apple-darwin`, кэширует Cargo;
 - запускает `cargo test --release`;
 - собирает оба бинарника и universal `.app` через `lipo`;
