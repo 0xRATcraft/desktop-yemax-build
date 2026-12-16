@@ -89,10 +89,10 @@ html.yemenyu-hide-sferum-folder [data-yemenyu-hidden-folder="sferum"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
-  margin-left: 5px;
-  vertical-align: -3px;
+  width: 16px;
+  height: 16px;
+  margin-left: 3px;
+  vertical-align: -2px;
   flex: 0 0 auto;
   cursor: pointer;
   border-radius: 50%;
@@ -111,20 +111,49 @@ html.yemenyu-hide-sferum-folder [data-yemenyu-hidden-folder="sferum"] {
 }
 
 .yemax-user-badge .yemax-supporter {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  transform: scale(1.09);
+}
+
+.yemax-user-badge--profile {
+  width: 24px;
+  height: 24px;
+  margin-left: 0;
+}
+
+.yemax-user-badge--profile .yemax-supporter {
+  width: 24px;
+  height: 24px;
+}
+
+.name > .yemax-user-badge {
+  margin-left: 0;
+}
+
+.name.nameMultiline > .yemax-user-badge {
+  margin-left: 2px;
 }
 
 .author .yemax-user-badge {
-  width: 16px;
-  height: 16px;
-  margin-left: 3px;
-  vertical-align: -3px;
+  width: 14px;
+  height: 14px;
+  margin-left: 2px;
+  vertical-align: -2px;
+}
+
+.author .name > .yemax-user-badge {
+  margin-left: 0;
+}
+
+.author .name.nameMultiline > .yemax-user-badge {
+  margin-left: 2px;
 }
 
 .author .yemax-user-badge .yemax-supporter {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
 }
 
 .history .item[data-yemax-deleted="1"] .messageWrapper .bubble {

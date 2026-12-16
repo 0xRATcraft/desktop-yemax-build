@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "YeMax",
-  "version": "1.6.6",
+  "version": "1.7.1",
   "description": "YeMax (Йеменю): блокировка рекламы и аналитики в MAX Web, User-Agent, шрифт, бейджи, снег и антиудаление сообщений.",
   "minimum_chrome_version": "111",
   "icons": {

@@ -102,6 +102,9 @@
   let themeStyleEl = null;
   let updateState = null;
   let updateChecking = false;
+  let profileLookupPending = false;
+  let profileLookupRequestId = 0;
+  let profileLookupTimer = 0;
   let fontSaveTimer = 0;
   let customFontFace = null;
   let customFontLoaded = false;
@@ -793,6 +796,89 @@
         background: #25262d;
         border-radius: 26px;
         overflow: hidden;
+      }
+      .profile-id-card {
+        padding: 12px 16px;
+      }
+      .profile-id-form {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .profile-id-input {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 44px;
+        padding: 0 14px;
+        margin: 0;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        outline: none;
+        background: #1b1c21;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 16px;
+        line-height: 20px;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      .profile-id-input::placeholder {
+        color: rgba(255, 255, 255, 0.45);
+      }
+      .profile-id-input:focus-visible {
+        border-color: rgba(var(--yemax-accent-rgb, 0, 122, 255), 0.7);
+        box-shadow: 0 0 0 2px rgba(var(--yemax-accent-rgb, 0, 122, 255), 0.2);
+      }
+      .profile-id-input:read-only {
+        opacity: 0.65;
+        cursor: default;
+      }
+      .profile-id-button {
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 0;
+        border-radius: 14px;
+        background: var(--yemax-accent, #007aff);
+        color: #ffffff;
+        cursor: pointer;
+        transition: filter 0.15s ease, opacity 0.15s ease, transform 0.12s ease;
+      }
+      .profile-id-button:hover:not(:disabled) {
+        filter: brightness(1.08);
+      }
+      .profile-id-button:active:not(:disabled) {
+        transform: scale(0.96);
+      }
+      .profile-id-button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      .profile-id-button:focus-visible {
+        outline: 2px solid var(--yemax-accent, #007aff);
+        outline-offset: 2px;
+      }
+      .profile-id-button svg {
+        display: block;
+        width: 20px;
+        height: 20px;
+      }
+      .profile-id-status {
+        min-height: 18px;
+        margin-top: 8px;
+        font-size: 13px;
+        line-height: 18px;
+        color: rgba(255, 255, 255, 0.55);
+      }
+      .profile-id-status:empty {
+        min-height: 0;
+        margin-top: 0;
+      }
+      .profile-id-status[data-error="1"] {
+        color: #ff6b6b;
       }
       .ua-field-card {
         margin-top: 12px;
@@ -2133,6 +2219,20 @@
                   <span class="handle" aria-hidden="true"></span>
                 </span>
               </label>
+            </section>
+
+            <div class="section-header">
+              <h2 class="section-title">Профиль по ID</h2>
+            </div>
+            <section class="card profile-id-card" aria-label="Открыть профиль по ID">
+              <form class="profile-id-form" data-yemenyu-id-form novalidate>
+                <label class="sr-only" for="yemenyu-profile-id">ID пользователя</label>
+                <input class="profile-id-input" id="yemenyu-profile-id" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="20" placeholder="Введите ID пользователя" autocomplete="off" spellcheck="false" data-yemenyu-id-input>
+                <button class="profile-id-button" type="submit" aria-label="Открыть профиль по ID" title="Открыть профиль по ID">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+              </form>
+              <div class="profile-id-status" data-yemenyu-id-status aria-live="polite"></div>
             </section>
 
             <div class="section-header" id="yemenyu-ua-heading">
@@ -3571,6 +3671,10 @@
     if (!nameEl || nameEl.closest(`#${PANEL_ID}`) || nameEl.closest(`#${TOAST_ID}`)) {
       return;
     }
+    if (nameEl.querySelector('.name')) {
+      nameEl.querySelectorAll(':scope > .yemax-user-badge').forEach((node) => node.remove());
+      return;
+    }
     if (nameEl.querySelector('.yemax-user-badge')) {
       return;
     }
@@ -3585,7 +3689,12 @@
     if (!profile) {
       return;
     }
-    insertBadgeInName(nameEl, createUserBadge(userId, badges[userId], profile.displayName));
+    const badge = createUserBadge(userId, badges[userId], profile.displayName);
+    const fontSize = Number.parseFloat(window.getComputedStyle(nameEl).fontSize) || 0;
+    if (nameEl.closest('header .titleWrapper') || fontSize >= 19) {
+      badge.classList.add('yemax-user-badge--profile');
+    }
+    insertBadgeInName(nameEl, badge);
   }
 
   function annotateProfileNameElement(el) {
@@ -4909,9 +5018,121 @@
     }
   }
 
+  function setProfileLookupStatus(message, isError) {
+    if (!panelShadow) {
+      return;
+    }
+    const status = panelShadow.querySelector('[data-yemenyu-id-status]');
+    if (!status) {
+      return;
+    }
+    status.textContent = message || '';
+    if (isError) {
+      status.setAttribute('data-error', '1');
+    } else {
+      status.removeAttribute('data-error');
+    }
+  }
+
+  function setProfileLookupBusy(busy) {
+    if (!panelShadow) {
+      return;
+    }
+    const input = panelShadow.querySelector('[data-yemenyu-id-input]');
+    const button = panelShadow.querySelector('.profile-id-button');
+    if (input) {
+      input.readOnly = busy;
+      if (busy) {
+        input.setAttribute('aria-busy', 'true');
+      } else {
+        input.removeAttribute('aria-busy');
+      }
+    }
+    if (button) {
+      button.disabled = busy;
+    }
+  }
+
+  function resetProfileLookup(message) {
+    profileLookupPending = false;
+    if (profileLookupTimer) {
+      window.clearTimeout(profileLookupTimer);
+      profileLookupTimer = 0;
+    }
+    setProfileLookupBusy(false);
+    setProfileLookupStatus(message || '', !!message);
+  }
+
+  function openProfileById(rawValue) {
+    if (profileLookupPending || !panelShadow) {
+      return;
+    }
+    const input = panelShadow.querySelector('[data-yemenyu-id-input]');
+    const value = String(rawValue !== undefined ? rawValue : (input ? input.value : '')).trim();
+    if (!value) {
+      setProfileLookupStatus('Введите ID пользователя', true);
+      if (input) {
+        input.focus({ preventScroll: true });
+      }
+      return;
+    }
+    if (!/^\d{1,20}$/.test(value)) {
+      setProfileLookupStatus('ID должен состоять из цифр', true);
+      if (input) {
+        input.focus({ preventScroll: true });
+      }
+      return;
+    }
+    profileLookupPending = true;
+    profileLookupRequestId += 1;
+    const requestId = String(profileLookupRequestId);
+    if (input) {
+      input.value = value;
+    }
+    setProfileLookupBusy(true);
+    setProfileLookupStatus('Открываю профиль…', false);
+    document.dispatchEvent(new CustomEvent('yemenyu:open-profile', {
+      detail: JSON.stringify({ userId: value, requestId })
+    }));
+    profileLookupTimer = window.setTimeout(() => {
+      if (profileLookupPending && String(profileLookupRequestId) === requestId) {
+        resetProfileLookup('Не удалось открыть профиль');
+      }
+    }, 10000);
+  }
+
+  function onProfileLookupResult(event) {
+    let data = null;
+    try {
+      data = JSON.parse(String((event && event.detail) || ''));
+    } catch (error) {
+      return;
+    }
+    if (!data || String(data.requestId) !== String(profileLookupRequestId)) {
+      return;
+    }
+    if (data.ok) {
+      profileLookupPending = false;
+      if (profileLookupTimer) {
+        window.clearTimeout(profileLookupTimer);
+        profileLookupTimer = 0;
+      }
+      if (panelHost) {
+        closePanel();
+      }
+      return;
+    }
+    resetProfileLookup(data.error || 'Не удалось открыть профиль');
+  }
+
   function closePanel() {
     if (!panelHost) {
       return;
+    }
+    profileLookupPending = false;
+    if (profileLookupTimer) {
+      window.clearTimeout(profileLookupTimer);
+      profileLookupTimer = 0;
     }
     document.removeEventListener('keydown', onPanelKeyDown, true);
     document.removeEventListener('pointerdown', onDocumentPointerDown, true);
@@ -5015,6 +5236,21 @@
     const deletedClearButton = panelShadow.querySelector('[data-yemenyu-deleted-clear]');
     if (deletedClearButton) {
       deletedClearButton.addEventListener('click', onDeletedClearClick);
+    }
+    const profileIdForm = panelShadow.querySelector('[data-yemenyu-id-form]');
+    if (profileIdForm) {
+      const profileIdInput = profileIdForm.querySelector('[data-yemenyu-id-input]');
+      profileIdForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        openProfileById(profileIdInput ? profileIdInput.value : '');
+      });
+      if (profileIdInput) {
+        profileIdInput.addEventListener('input', () => {
+          if (!profileLookupPending) {
+            setProfileLookupStatus('', false);
+          }
+        });
+      }
     }
     const textarea = panelShadow.querySelector('[data-yemenyu-ua-input]');
     if (textarea) {
@@ -5137,6 +5373,7 @@
   } catch (error) {
   }
 
+  document.addEventListener('yemenyu:open-profile-result', onProfileLookupResult);
   startDockObserver();
   loadSettings();
   if (document.readyState === 'loading') {
