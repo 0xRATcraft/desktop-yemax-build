@@ -1,0 +1,8 @@
+/target/
+/dist/
+/packaging/.cache/
+/packaging/windows/redist/*.tmp
+.DS_Store
+Thumbs.db
+__pycache__/
+*.log

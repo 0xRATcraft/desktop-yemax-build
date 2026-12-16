@@ -1,0 +1,162 @@
+html.yemenyu-no-ads [data-yemenyu-hidden="1"],
+html.yemenyu-no-ads [class~="promotedPost"] {
+  display: none !important;
+}
+
+html.yemenyu-hide-sferum-folder [data-yemenyu-hidden-folder="sferum"] {
+  display: none !important;
+}
+
+#yemenyu-dock-button {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 2px;
+  gap: 2px;
+  align-items: center;
+  text-align: center;
+  font-family: var(--font, -apple-system, BlinkMacSystemFont, Roboto, system-ui, Avenir, Helvetica, Arial, sans-serif);
+  font-size: var(--font-tag-size, 11px);
+  font-weight: var(--font-tag-weight, 400);
+  line-height: var(--font-tag-line-height, 16px);
+  letter-spacing: var(--font-tag-letter-spacing, 0.3px);
+}
+
+#yemenyu-dock-button .title {
+  display: -webkit-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-align: center;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  word-break: break-word;
+}
+
+#yemenyu-dock-button .icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  overflow: visible;
+}
+
+#yemenyu-dock-button .yemenyu-dock-icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  transform-origin: 50% 50%;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+#yemenyu-dock-button:hover .yemenyu-dock-icon,
+#yemenyu-dock-button:focus-visible .yemenyu-dock-icon {
+  transform: scale(1.06);
+}
+
+#yemenyu-dock-button:active .yemenyu-dock-icon {
+  transform: scale(0.94);
+}
+
+#yemenyu-dock-button.button--active .yemenyu-dock-icon {
+  animation: yemenyu-dock-glow 2.4s ease-in-out infinite;
+}
+
+@keyframes yemenyu-dock-glow {
+  0%, 100% {
+    filter: drop-shadow(0 0 2px rgba(var(--yemax-accent-rgb, 0, 122, 255), 0.25));
+  }
+  50% {
+    filter: drop-shadow(0 0 6px rgba(var(--yemax-accent-rgb, 0, 122, 255), 0.7));
+  }
+}
+
+.yemax-supporter {
+  display: block;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+
+.yemax-user-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 5px;
+  vertical-align: -3px;
+  flex: 0 0 auto;
+  cursor: pointer;
+  border-radius: 50%;
+  outline: none;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.yemax-user-badge:hover {
+  transform: scale(1.1);
+  filter: brightness(1.08);
+}
+
+.yemax-user-badge:focus-visible {
+  outline: 2px solid var(--yemax-accent, #007aff);
+  outline-offset: 2px;
+}
+
+.yemax-user-badge .yemax-supporter {
+  width: 18px;
+  height: 18px;
+}
+
+.author .yemax-user-badge {
+  width: 16px;
+  height: 16px;
+  margin-left: 3px;
+  vertical-align: -3px;
+}
+
+.author .yemax-user-badge .yemax-supporter {
+  width: 16px;
+  height: 16px;
+}
+
+.history .item[data-yemax-deleted="1"] .messageWrapper .bubble {
+  opacity: var(--yemax-deleted-opacity, 0.55) !important;
+}
+
+.yemax-deleted-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 12px;
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  color: var(--yemax-deleted-icon-color, #ff6b6b);
+  line-height: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.yemax-deleted-mark svg {
+  display: block;
+  width: 12px;
+  height: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #yemenyu-dock-button .yemenyu-dock-icon {
+    transition: none !important;
+    animation: none !important;
+  }
+  .yemax-user-badge {
+    transition: none !important;
+  }
+}
